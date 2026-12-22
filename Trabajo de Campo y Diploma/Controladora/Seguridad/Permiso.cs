@@ -31,20 +31,15 @@ namespace Trabajo_de_Campo_y_Diploma.Controladora.Seguridad
 
         public List<Modelo.Permisos> getPermiso(int id)
         {
-            // Agregar logging para diagnóstico
-            Console.WriteLine("Obteniendo todos los permisos...");
-
-            var permisos = Modelo.Contexto.Obtener_instancia().Permisos
+            return Modelo.Contexto.Obtener_instancia().Permisos
                            .AsNoTracking()
+                           .Where(p => p.id_permiso == id)
                            .ToList();
-
-            Console.WriteLine($"Total permisos obtenidos: {permisos.Count}");
-            return permisos;
         }
 
         public List<Modelo.Permisos> getPermisosGrupo(int id)
         {
-            var grupo = Modelo.Contexto.Obtener_instancia().Grupos.Include(g => g.Permisos).FirstOrDefault(g => g.id_grupo == id);
+            var grupo = Modelo.Contexto.Obtener_instancia().Grupos.AsNoTracking().Include(g => g.Permisos).FirstOrDefault(g => g.id_grupo == id);
             if (grupo == null)
             {
                 // Si no existe el grupo, devolver una lista vacía
@@ -57,7 +52,7 @@ namespace Trabajo_de_Campo_y_Diploma.Controladora.Seguridad
 
         public List<Modelo.Permisos> getPermisosUsuario(int id)
         {
-            var grupo = Modelo.Contexto.Obtener_instancia().Usuarios.Include(g => g.Permisos).FirstOrDefault(g => g.id_usuario == id);
+            var grupo = Modelo.Contexto.Obtener_instancia().Usuarios.AsNoTracking().Include(g => g.Permisos).FirstOrDefault(g => g.id_usuario == id);
             if (grupo == null)
             {
                 // Si no existe el grupo, devolver una lista vacía
@@ -70,21 +65,21 @@ namespace Trabajo_de_Campo_y_Diploma.Controladora.Seguridad
 
         public void agregarPermiso(Modelo.Permisos permiso)
         {
-
-            Modelo.Contexto.Obtener_instancia().Permisos.Add(permiso);
-            Modelo.Contexto.Obtener_instancia().SaveChanges();
+            using (var ctx = new Modelo.Contexto())
+            {
+                ctx.Permisos.Add(permiso);
+                ctx.SaveChanges();
+            }
         }
 
         public void modificarPermiso(Modelo.Permisos permiso)
         {
-            var contexto = Modelo.Contexto.Obtener_instancia();
-            var permisoExistente = contexto.Permisos.Find(permiso.id_permiso); // Busca en la BD
-
-            if (permisoExistente != null)
+            using (var ctx = new Modelo.Contexto())
             {
-                // Copia las propiedades del objeto recibido al existente
-                contexto.Entry(permisoExistente).CurrentValues.SetValues(permiso);
-                contexto.SaveChanges();
+                var permisoExistente = ctx.Permisos.Find(permiso.id_permiso);
+                if (permisoExistente == null) return;
+                ctx.Entry(permisoExistente).CurrentValues.SetValues(permiso);
+                ctx.SaveChanges();
             }
         }
 

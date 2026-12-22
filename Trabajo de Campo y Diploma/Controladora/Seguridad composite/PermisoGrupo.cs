@@ -32,9 +32,58 @@ namespace Trabajo_de_Campo_y_Diploma.Controladora.Seguridad_composite
             _components.Remove(component);
         }
 
+        // Composite: la verificación se delega recursivamente en los hijos
+        // (módulos → formularios → permisos simples). Devuelve true si alguna
+        // hoja del árbol coincide con el permiso buscado.
         public override bool valiPermiso(string permissionName)
         {
-            return todosLosPermisos?.Any(p => p.nombre_permiso == permissionName) ?? false;
+            return _components.Any(componente => componente.valiPermiso(permissionName));
+        }
+
+        // Olvida los permisos cargados: se usa al cerrar la sesión, para que
+        // nadie opere con los permisos del usuario anterior.
+        public void Limpiar()
+        {
+            _components.Clear();
+            todosLosPermisos = null;
+        }
+
+        // Arma el árbol Composite con los permisos efectivos del usuario:
+        // raíz (este PermisoGrupo) → PermisoCompuesto(módulo) → PermisoCompuesto(formulario) → PermisoSimple(permiso).
+        private void ConstruirArbol(List<Permisos> permisosEfectivos)
+        {
+            _components.Clear();
+            if (permisosEfectivos == null || permisosEfectivos.Count == 0)
+                return;
+
+            using (var context = new Contexto())
+            {
+                var formularios = context.Formularios.ToList();
+                var modulos = context.Modulos.ToList();
+
+                var porModulo = permisosEfectivos.GroupBy(p =>
+                    formularios.Where(f => f.id_formulario == p.id_formulario)
+                               .Select(f => (int?)f.id_modulo).FirstOrDefault());
+
+                foreach (var grupoModulo in porModulo)
+                {
+                    var modulo = modulos.FirstOrDefault(m => m.id_modulo == grupoModulo.Key);
+                    var moduloNodo = new PermisoCompuesto(modulo != null ? modulo.nombre : "Módulo");
+
+                    foreach (var grupoForm in grupoModulo.GroupBy(p => p.id_formulario))
+                    {
+                        var form = formularios.FirstOrDefault(f => f.id_formulario == grupoForm.Key);
+                        var formNodo = new PermisoCompuesto(form != null ? form.nombre : "Formulario");
+
+                        foreach (var permiso in grupoForm)
+                            formNodo.Add(new PermisoSimple(permiso.nombre_permiso));
+
+                        moduloNodo.Add(formNodo);
+                    }
+
+                    Add(moduloNodo); // agrega el módulo a la raíz
+                }
+            }
         }
 
         public List<Permisos> GetPermisosUsuario(int idUsuario)
@@ -117,6 +166,17 @@ namespace Trabajo_de_Campo_y_Diploma.Controladora.Seguridad_composite
                     .Distinct()
                     .ToList();
 
+                // Quitar los permisos denegados explícitamente a este usuario
+                // (excepciones que anulan lo heredado del grupo).
+                var denegados = new HashSet<int>(GetPermisoIdsDenegados(idUsuario));
+                if (denegados.Count > 0)
+                    todosLosPermisos = todosLosPermisos
+                        .Where(p => !denegados.Contains(p.id_permiso))
+                        .ToList();
+
+                // Construye el árbol Composite con los permisos efectivos.
+                ConstruirArbol(todosLosPermisos);
+
                 Console.WriteLine($"Permisos directos: {permisosUsuario.Count}");
                 Console.WriteLine($"Permisos por grupos: {permisosGrupos.Count}");
                 Console.WriteLine($"Total único: {todosLosPermisos.Count}");
@@ -140,6 +200,17 @@ namespace Trabajo_de_Campo_y_Diploma.Controladora.Seguridad_composite
             {
                 Console.WriteLine($"ERROR GetPermisosLogin: {ex.Message}");
                 return new List<Permisos>();
+            }
+        }
+
+        // Ids de permisos denegados explícitamente a un usuario.
+        public List<int> GetPermisoIdsDenegados(int idUsuario)
+        {
+            using (var context = new Contexto())
+            {
+                return context.Database.SqlQuery<int>(
+                    "SELECT Permisos_id_permiso FROM UsuariosPermisosDenegados WHERE Usuario_id_usuario = @p0",
+                    idUsuario).ToList();
             }
         }
 
@@ -205,86 +276,6 @@ namespace Trabajo_de_Campo_y_Diploma.Controladora.Seguridad_composite
                 Console.WriteLine($"ERROR GetModulosUsuario: {ex.Message}");
                 // ponytail: fail-closed, sin permisos válidos no se otorga acceso por defecto
                 return new List<Modulos>();
-            }
-        }
-        public void DebugBaseDeDatos(int idUsuario)
-        {
-
-            var context = Modelo.Contexto.Obtener_instancia();
-
-            try
-            {
-                // 1. Usuario
-                var usuario = context.Usuarios.FirstOrDefault(u => u.id_usuario == idUsuario);
-                Console.WriteLine($"1. USUARIO: {(usuario != null ? usuario.nombre : "NO ENCONTRADO")}");
-
-                // 2. Todos los formularios
-                Console.WriteLine("\n2. TODOS LOS FORMULARIOS EN BD:");
-                var formulariosBD = context.Formularios.ToList();
-                foreach (var f in formulariosBD)
-                {
-                    Console.WriteLine($"   - {f.nombre} (ID: {f.id_formulario})");
-                }
-
-                // 3. Buscar específicamente "Generar presupuesto"
-                var presupuestoForm = formulariosBD.FirstOrDefault(f =>
-                    f.nombre.Equals("Generar presupuesto", StringComparison.OrdinalIgnoreCase));
-
-                if (presupuestoForm != null)
-                {
-                    Console.WriteLine($"\n3. FORMULARIO 'Generar presupuesto': ENCONTRADO (ID: {presupuestoForm.id_formulario})");
-
-                    // Verificar si hay permiso para este formulario
-                    var permisoPresupuesto = context.Permisos
-                        .FirstOrDefault(p => p.id_formulario == presupuestoForm.id_formulario);
-
-                    if (permisoPresupuesto != null)
-                    {
-                        Console.WriteLine($"   Permiso asociado: {permisoPresupuesto.nombre_permiso} (ID: {permisoPresupuesto.id_permiso})");
-                    }
-                    else
-                    {
-                        Console.WriteLine($"   ⚠ NO hay permiso asociado a este formulario");
-                    }
-                }
-                else
-                {
-                    Console.WriteLine($"\n3. FORMULARIO 'Generar presupuesto': NO ENCONTRADO");
-                    Console.WriteLine($"   Buscando similares...");
-                    var similares = formulariosBD
-                        .Where(f => f.nombre != null &&
-                                    f.nombre.ToLower().Contains("presupuesto"))
-                        .ToList();
-                    if (similares.Count > 0)
-                    {
-                        foreach (var s in similares)
-                        {
-                            Console.WriteLine($"   - {s.nombre} (ID: {s.id_formulario})");
-                        }
-                    }
-                }
-
-                // 4. Grupos del usuario
-                Console.WriteLine("\n4. GRUPOS DEL USUARIO:");
-                var grupos = context.Grupos
-                    .Where(g => g.Usuarios.Any(u => u.id_usuario == idUsuario))
-                    .ToList();
-
-                if (grupos.Count > 0)
-                {
-                    foreach (var g in grupos)
-                    {
-                        Console.WriteLine($"   - {g.grupo_nombre} (ID: {g.id_grupo})");
-                    }
-                }
-                else
-                {
-                    Console.WriteLine($"   ⚠ El usuario no tiene grupos asignados");
-                }
-            }
-            catch (Exception ex)
-            {
-                Console.WriteLine($"ERROR en DebugBaseDeDatos: {ex.Message}");
             }
         }
     }

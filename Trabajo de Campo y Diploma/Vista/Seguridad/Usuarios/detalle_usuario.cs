@@ -32,6 +32,9 @@ namespace Trabajo_de_Campo_y_Diploma.Vista.Seguridad.Usuarios
         //Formulario
         private Controladora.Seguridad.Formulario cFormulario = Controladora.Seguridad.Formulario.Obtener_instancia();
 
+        private Controladora.Seguridad.FachadaSeguridad cSeguridad =
+            Controladora.Seguridad.FachadaSeguridad.Obtener_instancia();
+
         public static detalle_usuario Obtener_instancia(int id_usuario)
         {
             if (instancia == null)
@@ -47,20 +50,20 @@ namespace Trabajo_de_Campo_y_Diploma.Vista.Seguridad.Usuarios
         {
             InitializeComponent();
             CargarPermisos();
+            // Largos máximos de las columnas de la base.
+            foreach (TextBox campo in new[] { txtnombre, txtape, txtUsuario, txtemail })
+                campo.MaxLength = 60;
             this.id_usuario = id_usuario;
             if (id_usuario != 0)
             {
-                permisosUsuario = cPermiso.getPermisosUsuario(id_usuario);
+                List<int> idsPermisos = cUsuario.getPermisoIdsUsuario(id_usuario);
+                permisosUsuario = cPermiso.getPermisos().Where(p => idsPermisos.Contains(p.id_permiso)).ToList();
                 //lista de grupos del usuario
                 gruposUsuario = new BindingList<Modelo.Grupos>(cGrupo.getGruposUsuarios(id_usuario));
                 //lista de grupos disponibles
-                List<Modelo.Grupos> gruposDisponiblesFiltrados = new List<Modelo.Grupos>(cGrupo.getGrupos().Where(g => g.estado == true));
-                gruposDisponibles = new BindingList<Modelo.Grupos>(gruposDisponiblesFiltrados);
-                //se quitan los grupos que ya tiene el usuario
-                foreach (Modelo.Grupos grupo in gruposUsuario)
-                {
-                    gruposDisponibles.Remove(grupo);
-                }
+                //(sin los que ya tiene el usuario)
+                gruposDisponibles = new BindingList<Modelo.Grupos>(cGrupo.getGrupos()
+                    .Where(g => g.estado == true && !gruposUsuario.Any(x => x.id_grupo == g.id_grupo)).ToList());
                 dataGruposDisponibles.DataSource = gruposDisponibles;
                 estilosDataGrid(dataGruposDisponibles);
 
@@ -73,11 +76,12 @@ namespace Trabajo_de_Campo_y_Diploma.Vista.Seguridad.Usuarios
                 txtemail.Text = usuario.email;
                 txtape.Text = usuario.apellido;
                 txtdni.Text = usuario.dni;
-                checkEstado.Checked = (bool)usuario.estado;
+                checkEstado.Checked = usuario.estado == true;
                 MarcarPermisos(treeViewPermisos.Nodes, permisosUsuario);
             }
             else
             {
+                checkEstado.Checked = true; // un usuario nuevo nace activo
                 permisosUsuario = new List<Modelo.Permisos>();
                 gruposUsuario = new BindingList<Modelo.Grupos>();
                 gruposDisponibles = new BindingList<Modelo.Grupos>(cGrupo.getGrupos().Where(g => g.estado == true).ToList());
@@ -85,6 +89,13 @@ namespace Trabajo_de_Campo_y_Diploma.Vista.Seguridad.Usuarios
                 estilosDataGrid(dataGruposDisponibles);
                 dataGruposMiembro.DataSource = gruposUsuario;
                 estilosDataGrid(dataGruposMiembro);
+            }
+
+            // Solo el administrador ve las solapas para asignar grupos y permisos.
+            if (!cSeguridad.PuedeAsignarPermisos())
+            {
+                tabControl1.TabPages.Remove(tabPage2);
+                tabControl1.TabPages.Remove(tabPage3);
             }
         }
 
@@ -194,15 +205,15 @@ namespace Trabajo_de_Campo_y_Diploma.Vista.Seguridad.Usuarios
             if (id_usuario == 0 && usuarioValidar != null)
             {
                 MessageBox.Show("Nombre de usuario duplicado en la base", "Error Usuario", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                this.txtdni.Focus();
+                this.txtUsuario.Focus();
                 return false;
             }
 
             //aca valida cuando se esta modificando un usuario que no este duplicado ya que se utiliza para iniciar sesion
-            if (id_usuario != 0 && usuarioValidar != null && usuarioValidar != usuario)
+            if (id_usuario != 0 && usuarioValidar != null && usuarioValidar.id_usuario != id_usuario)
             {
                 MessageBox.Show("Nombre de usuario duplicado en la base", "Error Usuario", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                this.txtdni.Focus();
+                this.txtUsuario.Focus();
                 return false;
             }
 
@@ -222,19 +233,23 @@ namespace Trabajo_de_Campo_y_Diploma.Vista.Seguridad.Usuarios
                 return;
             }
 
-            if (id_usuario == 0)
+            // Se vuelve a verificar al guardar. Si no es administrador, los grupos y
+            // permisos no se tocan: un usuario nuevo queda sin ninguno y uno existente
+            // conserva los que tenía.
+            bool puedeAsignar = cSeguridad.PuedeAsignarPermisos();
+            bool esNuevo = id_usuario == 0;
+            string claveProvisoria = null;
+
+            if (esNuevo)
             {
                 usuario = new Modelo.Usuarios();
                 usuario.nombre = txtnombre.Text;
                 usuario.email = txtemail.Text;
                 usuario.apellido = txtape.Text;
-                usuario.usuario = txtnombre.Text;
                 usuario.dni = txtdni.Text;
-                usuario.clave = "";
                 usuario.usuario = txtUsuario.Text;
                 usuario.estado = checkEstado.Checked;
-                usuario.Permisos = permisosUsuario;
-                usuario.Grupos = gruposUsuario;
+                claveProvisoria = cUsuario.AsignarClaveProvisoria(usuario);
                 cUsuario.agregarUsuario(usuario);
             }
             else
@@ -246,12 +261,28 @@ namespace Trabajo_de_Campo_y_Diploma.Vista.Seguridad.Usuarios
                 usuario.usuario = txtUsuario.Text;
                 usuario.dni = txtdni.Text;
                 usuario.estado = checkEstado.Checked;
-                usuario.Permisos = permisosUsuario;
-                usuario.Grupos = gruposUsuario;
                 cUsuario.modificarUsuario(usuario);
             }
-            MessageBox.Show("Usuario guardado con exito");
-            Gestionar_usuarios.Obtener_instancia().filtrar();
+
+            // Fuerza un único grupo por usuario (o ninguno).
+            if (puedeAsignar)
+            {
+                int? grupoUnicoId = gruposUsuario.Count > 0 ? (int?)gruposUsuario[0].id_grupo : null;
+                cGrupo.SetGrupoUnicoUsuario(usuario.id_usuario, grupoUnicoId);
+
+                // Los permisos se guardan por id: si se asignaran los objetos del árbol,
+                // Entity Framework los tomaría como nuevos y los duplicaría.
+                cUsuario.GuardarPermisosUsuario(usuario.id_usuario,
+                    permisosUsuario.Select(p => p.id_permiso).Distinct().ToList());
+            }
+
+            string mensaje = "Usuario guardado con exito";
+            if (esNuevo)
+                mensaje += ".\r\n\r\nClave provisoria: " + claveProvisoria +
+                    "\r\nAnótela: hace falta para entrar por primera vez y elegir la contraseña.";
+            if (esNuevo && !puedeAsignar)
+                mensaje += "\r\n\r\nUn administrador debe asignarle los permisos.";
+            MessageBox.Show(mensaje);
             this.Close();
         }
 
@@ -268,14 +299,14 @@ namespace Trabajo_de_Campo_y_Diploma.Vista.Seguridad.Usuarios
             {
                 if (e.Node.Checked)
                 {
-                    if (!permisosUsuario.Contains(permiso))
+                    if (!permisosUsuario.Any(p => p.id_permiso == permiso.id_permiso))
                     {
                         permisosUsuario.Add(permiso);
                     }
                 }
                 else
                 {
-                    permisosUsuario.Remove(permiso);
+                    permisosUsuario.RemoveAll(p => p.id_permiso == permiso.id_permiso);
                 }
             }
         }
@@ -288,6 +319,15 @@ namespace Trabajo_de_Campo_y_Diploma.Vista.Seguridad.Usuarios
                 if (currentRow != null)
                 {
                     Modelo.Grupos grupo = (Modelo.Grupos)currentRow.DataBoundItem;
+
+                    // Regla: un único grupo por usuario. Se devuelven a disponibles
+                    // los grupos que ya estuvieran asignados antes de agregar el nuevo.
+                    for (int i = gruposUsuario.Count - 1; i >= 0; i--)
+                    {
+                        gruposDisponibles.Add(gruposUsuario[i]);
+                        gruposUsuario.RemoveAt(i);
+                    }
+
                     gruposDisponibles.Remove(grupo);
                     gruposUsuario.Add(grupo);
                 }

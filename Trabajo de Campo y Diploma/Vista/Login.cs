@@ -18,12 +18,12 @@ namespace Trabajo_de_Campo_y_Diploma.Vista
 
         public static Login Obtener_instancia(Modelo.Usuarios usuario)
         {
-            if (instancia == null)
-                instancia = new Login(usuario);
+            // Siempre se crea de nuevo: si se reutilizara la ventana, la clave se
+            // guardaría en el usuario que la abrió la primera vez.
+            if (instancia != null && !instancia.IsDisposed)
+                instancia.Dispose();
 
-            if (instancia.IsDisposed)
-                instancia = new Login(usuario);
-
+            instancia = new Login(usuario);
             instancia.BringToFront();
             return instancia;
         }
@@ -31,6 +31,8 @@ namespace Trabajo_de_Campo_y_Diploma.Vista
         {
             InitializeComponent();
             this.usuario = usuario;
+            txtPass1.UseSystemPasswordChar = true;
+            txtPass2.UseSystemPasswordChar = true;
         }
 
         private void Login_Load(object sender, EventArgs e)
@@ -45,10 +47,17 @@ namespace Trabajo_de_Campo_y_Diploma.Vista
 
         private void button1_Click(object sender, EventArgs e)
         {
+            if (!Comun.MetodosComunes.ValidacionPASSWORD(txtPass1.Text))
+            {
+                MessageBox.Show("La contraseña debe tener entre 6 y 15 caracteres e incluir al menos una letra y un número",
+                    "Información", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                txtPass1.Focus();
+                return;
+            }
+
             if (txtPass1.Text == txtPass2.Text)
             {
-                usuario.clave = Comun.MetodosComunes.EncriptarPassBD(txtPass2.Text);
-                cUsuario.modificarUsuario(usuario);
+                cUsuario.CambiarClave(usuario.id_usuario, txtPass2.Text);
                 MessageBox.Show("Contraseña guardada correctamente", "Información", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 this.Close();
             }

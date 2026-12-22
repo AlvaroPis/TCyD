@@ -5,7 +5,6 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Diagnostics;
 using System.IO;
-using System.Net.Mail;
 using System.Net;
 using Comun;
 using System.Text.RegularExpressions;
@@ -193,16 +192,6 @@ namespace Comun
         public static string EncriptarPassBD(string cadenaAencriptar)
         {
             return Encriptar(cadenaAencriptar);
-        }
-
-        /// Esta función desencripta la cadena que le envíamos en el parámentro de entrada.
-        public static string DesEncriptarPassBD(string cadenaAdesencriptar)
-        {
-            string result = string.Empty;
-            byte[] decryted = Convert.FromBase64String(cadenaAdesencriptar);
-            //result = System.Text.Encoding.Unicode.GetString(decryted, 0, decryted.ToArray().Length);
-            result = System.Text.Encoding.Unicode.GetString(decryted);
-            return result;
         }
 
         public static string RetornaSoloNumeros(string codigoBarra)
@@ -511,155 +500,5 @@ namespace Comun
             }
         }
 
-        #region LOG
-
-        static public void RegistrarLog(string mensaje, string especificacion, string ruta)
-        {
-
-            string PATHLOG = @"C:\LogEjemplo\";
-            string ARCHIVOLOG = "ArchivoLog" + Devuelveaaaammdd() + ".txt";
-
-            StreamWriter sw;
-            string pathCompleto = PATHLOG + @"\" + ARCHIVOLOG;
-            var dirInfo = new DirectoryInfo(PATHLOG);
-            if (!dirInfo.Exists)
-            {
-                Directory.CreateDirectory(PATHLOG);
-            }
-
-            if (File.Exists(pathCompleto))
-            {
-                sw = File.AppendText(pathCompleto);
-            }
-            else
-            {
-                sw = File.CreateText(pathCompleto);
-            }
-            sw.WriteLine("-------------------------------------------------------------------------------");
-            sw.WriteLine("Se ha producido un error. " + DateTime.Now.ToString());
-            sw.WriteLine("-------------------------------------------------------------------------------");
-            sw.WriteLine("");
-            sw.WriteLine("MENSAJE: " + mensaje);
-            sw.WriteLine("ESPECIFICACION: " + especificacion);
-            sw.WriteLine("RUTA: " + ruta);
-            sw.Close();
-
-
-            System.Text.StringBuilder CuerpoMail = new System.Text.StringBuilder();
-            CuerpoMail.AppendLine("-------------------------------------------------------------------------------");
-            CuerpoMail.AppendLine("Se ha producido un error. " + DateTime.Now.ToString());
-            CuerpoMail.AppendLine("-------------------------------------------------------------------------------");
-            CuerpoMail.AppendLine("");
-            CuerpoMail.AppendLine("MENSAJE: " + mensaje);
-            CuerpoMail.AppendLine("ESPECIFICACION: " + especificacion);
-            CuerpoMail.AppendLine("RUTA: " + ruta);
-
-
-            EnviarMail(CuerpoMail, "ERROR");
-        }
-
-        private static int Devuelveaaaammdd()
-        {
-            string aaaammddhhmmss = "";
-            DateTime FechaNow = DateTime.Now;
-            aaaammddhhmmss = FechaNow.ToString("yyyyMMdd");
-
-            return Convert.ToInt32(aaaammddhhmmss);
-        }
-
-        #endregion
-
-        #region MAIL
-
-        public static bool AcceptAllCertifications(object sender, System.Security.Cryptography.X509Certificates.X509Certificate certification, System.Security.Cryptography.X509Certificates.X509Chain chain, System.Net.Security.SslPolicyErrors sslPolicyErrors)
-        {
-            return true;
-        }
-
-        public static void EnviarMail(StringBuilder CuerpoMail, string TIPO)
-        {
-            try
-            {
-                SmtpClient server = new SmtpClient("smtp.gmail.com", 587);
-
-                server.Credentials = new System.Net.NetworkCredential("xxx@gmail.com", "xxxx");
-                server.EnableSsl = true;
-                ServicePointManager.ServerCertificateValidationCallback = new System.Net.Security.RemoteCertificateValidationCallback(AcceptAllCertifications);
-
-                MailMessage correoElectronico = new MailMessage();
-
-                string mailTo = "";
-                string mailTo2 = "";
-                switch (TIPO)
-                {
-                    case "ERROR": mailTo = "xxx@gmail.com"; mailTo2 = "xxx@gmail.com"; break;// a quien se lo envia. el para
-                    case "EXITO": mailTo = "xxx@gmail.com"; mailTo2 = "xxx@gmail.com"; break;// a quien se lo envia. el para
-                    case "ADVERTENCIA": mailTo = "xxx@gmail.com"; mailTo2 = "xxx@gmail.com"; break;// a quien se lo envia. el para
-                    default:
-                        break;
-                }
-
-                correoElectronico.Subject = "LOG: ";
-
-                correoElectronico.To.Add(new MailAddress(mailTo));
-                if (mailTo2 != "") correoElectronico.To.Add(new MailAddress(mailTo2));
-
-
-
-                correoElectronico.From = new MailAddress("xxx@gmail.com.ar", "Supermercado");
-
-                ///* Si deseamos Adjuntar algún archivo*/
-                //correoElectronico.Attachments.Add(new Attachment(@ruta));
-
-                CuerpoMail.AppendLine("-------------------------------------------------------------------------------");
-                CuerpoMail.AppendLine("Enviado desde xxx@gmail.com.ar");
-                CuerpoMail.AppendLine("-------------------------------------------------------------------------------");
-                correoElectronico.Body = CuerpoMail.ToString();
-
-                /* Enviar - MandarCorreo()*/
-                server.Send(correoElectronico);
-
-                //MessageBox.Show("El Mail se ha Enviado Correctamente", "Listo!!", MessageBoxButtons.OK, MessageBoxIcon.Asterisk);
-
-
-            }
-            catch (Exception ex)
-            {
-                return;
-            }
-        }
-
-        public static bool funConexion()
-        {
-            System.Net.HttpWebRequest req;
-
-            System.Net.HttpWebResponse res;
-
-            try
-            {
-                req = (System.Net.HttpWebRequest)
-                //probar con destelnorte.com.ar
-                System.Net.WebRequest.Create(@"http://google.com ");
-
-                res = (System.Net.HttpWebResponse)req.GetResponse();
-
-                req.Abort();
-
-                if (res.StatusCode == System.Net.HttpStatusCode.OK)
-                {
-                    return true;
-                }
-                else
-                {
-                    return false;
-                }
-            }
-            catch// (System.Net.WebException e) 
-            {
-                return false;
-            }
-        }
-
-        #endregion
     }
 }

@@ -8,7 +8,7 @@ using System.Threading.Tasks;
 
 namespace Trabajo_de_Campo_y_Diploma.Modelo
 {
-    internal class Linea_Orden_de_Fabricaciones
+    public class Linea_Orden_de_Fabricaciones
     {
         [Key]
         public int LineaOrdenFabricacionId { get; set; }

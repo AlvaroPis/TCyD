@@ -17,6 +17,8 @@ namespace Trabajo_de_Campo_y_Diploma.Vista.Seguridad.grupo
         //Grupo
         private Controladora.Seguridad.Grupo cGrupo = Controladora.Seguridad.Grupo.Obtener_instancia();
         private Modelo.Grupos grupo;
+        private Controladora.Seguridad.FachadaSeguridad cSeguridad =
+            Controladora.Seguridad.FachadaSeguridad.Obtener_instancia();
         //Permiso
         private Controladora.Seguridad.Permiso cPermiso = Controladora.Seguridad.Permiso.Obtener_instancia();
         List<Modelo.Permisos> listpermisos;
@@ -42,15 +44,78 @@ namespace Trabajo_de_Campo_y_Diploma.Vista.Seguridad.grupo
             InitializeComponent();
             CargarPermisos();
             checkEstado.Checked = true;
+            txtnombre.MaxLength = 60; // largo de la columna en la base
+            dataUsuariosGrupo.AutoGenerateColumns = false;
+            dataUsuariosDisponibles.AutoGenerateColumns = false;
             if (id != 0)
             {
                 this.idGrupo = id;
-                permisosGrupo = cPermiso.getPermisosGrupo(id).Where(p => p.estado == true).ToList();
+                permisosGrupo = cPermiso.getPermisosGrupo(id);
                 grupo = cGrupo.getGrupoId(id).FirstOrDefault();
-                checkEstado.Checked = (bool)grupo.estado;
+                checkEstado.Checked = grupo.estado == true;
                 txtnombre.Text = grupo.grupo_nombre;
                 MarcarPermisos(treeViewPermisos.Nodes, permisosGrupo);
+                CargarUsuariosTab();
             }
+            else
+            {
+                // Grupo nuevo todavía sin id: no se pueden asignar usuarios hasta guardarlo.
+                btnAgregarUsuario.Enabled = false;
+                btnQuitarUsuario.Enabled = false;
+                lblNota.Text = "Guarde el grupo primero para poder agregar usuarios.";
+            }
+
+            // Solo el administrador puede cambiar los permisos y los usuarios del grupo.
+            if (!cSeguridad.PuedeAsignarPermisos())
+            {
+                tabControl1.TabPages.Remove(tabPage2);
+                tabControl1.TabPages.Remove(tabPage3);
+            }
+        }
+
+        // Carga las grillas de miembros y disponibles del grupo.
+        private void CargarUsuariosTab()
+        {
+            dataUsuariosGrupo.DataSource = cGrupo.getUsuariosDeGrupo(idGrupo);
+            dataUsuariosDisponibles.DataSource = cGrupo.getUsuariosFueraDeGrupo(idGrupo);
+        }
+
+        private void btnAgregarUsuario_Click(object sender, EventArgs e)
+        {
+            if (idGrupo == 0 || !cSeguridad.PuedeAsignarPermisos()) return;
+
+            var fila = dataUsuariosDisponibles.CurrentRow;
+            if (fila == null)
+            {
+                MessageBox.Show("Seleccione un usuario disponible.", "Agregar al grupo",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            var usuario = fila.DataBoundItem as Modelo.Usuarios;
+            if (usuario == null) return;
+
+            cGrupo.AsignarUsuarioAGrupo(usuario.id_usuario, idGrupo);
+            CargarUsuariosTab();
+        }
+
+        private void btnQuitarUsuario_Click(object sender, EventArgs e)
+        {
+            if (idGrupo == 0 || !cSeguridad.PuedeAsignarPermisos()) return;
+
+            var fila = dataUsuariosGrupo.CurrentRow;
+            if (fila == null)
+            {
+                MessageBox.Show("Seleccione un miembro del grupo.", "Quitar del grupo",
+                    MessageBoxButtons.OK, MessageBoxIcon.Information);
+                return;
+            }
+
+            var usuario = fila.DataBoundItem as Modelo.Usuarios;
+            if (usuario == null) return;
+
+            cGrupo.QuitarUsuarioDeGrupo(usuario.id_usuario, idGrupo);
+            CargarUsuariosTab();
         }
 
         private void MarcarPermisos(TreeNodeCollection nodes, List<Modelo.Permisos> permisosGrupos)
@@ -135,39 +200,43 @@ namespace Trabajo_de_Campo_y_Diploma.Vista.Seguridad.grupo
             {
                 if (e.Node.Checked)
                 {
-                    if (!permisosGrupo.Contains(permiso))
+                    if (!permisosGrupo.Any(p => p.id_permiso == permiso.id_permiso))
                     {
                         permisosGrupo.Add(permiso);
                     }
                 }
                 else
                 {
-                    permisosGrupo.Remove(permiso);
+                    permisosGrupo.RemoveAll(p => p.id_permiso == permiso.id_permiso);
                 }
             }
         }
 
         private void btnGuardar_Click(object sender, EventArgs e)
         {
-            if (idGrupo == 0)
+            if (string.IsNullOrWhiteSpace(txtnombre.Text))
             {
-                //logica para hacer un add group
-                grupo = new Modelo.Grupos();
-                grupo.grupo_nombre = txtnombre.Text;
-                grupo.estado = checkEstado.Checked;
-                grupo.Permisos = permisosGrupo;
-                cGrupo.agregarGrupo(grupo);
+                MessageBox.Show("Escriba el nombre del grupo.", "Grupo",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                txtnombre.Focus();
+                return;
             }
-            else
+
+            try
             {
-                //logica para modificar un grupo
-                grupo = cGrupo.getGrupoId(idGrupo).FirstOrDefault();
-                grupo.grupo_nombre = txtnombre.Text;
-                grupo.estado = checkEstado.Checked;
-                grupo.Permisos = permisosGrupo;
-                cGrupo.modificarGrupo(grupo);
+                // Los permisos se guardan por id. Si no es administrador, no se tocan.
+                List<int> permisoIds = cSeguridad.PuedeAsignarPermisos()
+                    ? permisosGrupo.Select(p => p.id_permiso).Distinct().ToList()
+                    : null;
+                cGrupo.GuardarGrupo(idGrupo, txtnombre.Text.Trim(), checkEstado.Checked, permisoIds);
             }
-            MessageBox.Show("Permisos guardados correctamente.");
+            catch (Exception ex)
+            {
+                MessageBox.Show("No se pudo guardar el grupo.\r\n\r\n" + ex.GetBaseException().Message,
+                    "Grupo", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
+            MessageBox.Show("Grupo guardado correctamente.");
             this.Close();
         }
 

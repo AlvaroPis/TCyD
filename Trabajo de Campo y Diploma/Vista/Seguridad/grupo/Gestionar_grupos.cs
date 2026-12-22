@@ -54,12 +54,9 @@ namespace Trabajo_de_Campo_y_Diploma.Vista.Seguridad.grupo
 
         private void ConfigurarPermisosBotones()
         {
-            buttonAgregar.Show();
-            buttonEliminar.Show();
-            buttonModificar.Show();
-            //buttonAgregar.Visible = cPermisoGrupo.valiPermiso("Agregar grupo");
-            //buttonModificar.Visible = cPermisoGrupo.valiPermiso("Modificar grupo");
-            //buttonEliminar.Visible = cPermisoGrupo.valiPermiso("Eliminar grupo");
+            buttonAgregar.Visible = cPermisoGrupo.valiPermiso("Agregar grupo");
+            buttonModificar.Visible = cPermisoGrupo.valiPermiso("Modificar grupo");
+            buttonEliminar.Visible = cPermisoGrupo.valiPermiso("Eliminar grupo");
         }
 
         private void Gestionar_grupos_Load(object sender, EventArgs e)
@@ -69,8 +66,8 @@ namespace Trabajo_de_Campo_y_Diploma.Vista.Seguridad.grupo
 
         private void buttonAgregar_Click(object sender, EventArgs e)
         {
-            Form grupo = detalle_grupo.Obtener_instancia(0);
-            grupo.Show();
+            using (Form grupo = detalle_grupo.Obtener_instancia(0))
+                grupo.ShowDialog();
             refrescar();
         }
 
@@ -81,7 +78,6 @@ namespace Trabajo_de_Campo_y_Diploma.Vista.Seguridad.grupo
                 gruposFiltrados = grupos;
                 grupo = new Modelo.Grupos();
                 grupo = gruposFiltrados.Where(grupo => grupo.id_grupo == id_grupo).FirstOrDefault();
-                grupo.estado = false;
                 cGrupo.eliminarGrupo(grupo);
                 filtrar();
             }
@@ -89,19 +85,27 @@ namespace Trabajo_de_Campo_y_Diploma.Vista.Seguridad.grupo
 
         private void dataClientes_CellClick(object sender, DataGridViewCellEventArgs e)
         {
-            index = e.RowIndex;
-            if (index != -1)
+            ActualizarSeleccion();
+        }
+
+        private void dataClientes_SelectionChanged(object sender, EventArgs e)
+        {
+            ActualizarSeleccion();
+        }
+
+        // Activa los botones y guarda el id del grupo de la fila seleccionada.
+        private void ActualizarSeleccion()
+        {
+            var fila = dataClientes.CurrentRow;
+            bool hayFila = fila != null && fila.Cells[0].Value != null;
+
+            buttonEliminar.Enabled = hayFila;
+            buttonModificar.Enabled = hayFila;
+
+            if (hayFila)
             {
-                buttonEliminar.Enabled = true;
-                buttonModificar.Enabled = true;
-                id_grupo = Convert.ToInt32(dataClientes.Rows[index].Cells[0].Value);
-                txtCli.Text = id_grupo.ToString();
-            }
-            else
-            {
-                buttonModificar.Enabled = false;
-                buttonEliminar.Enabled = false;
-                txtCli.Text = "";
+                index = fila.Index;
+                id_grupo = Convert.ToInt32(fila.Cells[0].Value);
             }
         }
 
@@ -126,7 +130,7 @@ namespace Trabajo_de_Campo_y_Diploma.Vista.Seguridad.grupo
             gruposFiltrados = cGrupo.getGrupos();
             if (comboBoxfiltro.Text == "Nombre" && textBoxNombre.Text != "")
             {
-                gruposFiltrados = gruposFiltrados.Where(grupo => grupo.grupo_nombre.ToLower().Contains(textBoxNombre.Text.ToLower()) && grupo.estado == checkBoxSoloHabilitados.Checked).ToList();
+                gruposFiltrados = gruposFiltrados.Where(grupo => (grupo.grupo_nombre ?? "").ToLower().Contains(textBoxNombre.Text.ToLower()) && grupo.estado == checkBoxSoloHabilitados.Checked).ToList();
             }
             else
             {
@@ -148,8 +152,8 @@ namespace Trabajo_de_Campo_y_Diploma.Vista.Seguridad.grupo
 
         private void buttonModificar_Click(object sender, EventArgs e)
         {
-            Form grupo = detalle_grupo.Obtener_instancia(id_grupo);
-            grupo.Show();
+            using (Form grupo = detalle_grupo.Obtener_instancia(id_grupo))
+                grupo.ShowDialog();
             refrescar();
         }
     }

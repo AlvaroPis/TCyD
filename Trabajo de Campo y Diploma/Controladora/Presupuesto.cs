@@ -27,6 +27,9 @@ namespace Trabajo_de_Campo_y_Diploma.Controladora
                 {
                     try
                     {
+                        if (presupuesto.Linea_Presupuestos.Count == 0)
+                            throw new Exception("El presupuesto debe tener al menos un producto.");
+
                         // 1. Validar stock primero
                         foreach (var item in presupuesto.Linea_Presupuestos)
                         {
@@ -34,8 +37,11 @@ namespace Trabajo_de_Campo_y_Diploma.Controladora
                             if (producto == null)
                                 throw new Exception($"Producto con ID {item.ProductoId} no encontrado");
 
-                            if (producto.stock < item.Cantidad)
-                                throw new Exception($"Stock insuficiente para {producto.descripcion}. Disponible: {producto.stock}, Requerido: {item.Cantidad}");
+                            // Suma todas las líneas del mismo producto, por si está repetido.
+                            var requerido = presupuesto.Linea_Presupuestos
+                                .Where(l => l.ProductoId == item.ProductoId).Sum(l => l.Cantidad);
+                            if ((producto.stock ?? 0) < requerido)
+                                throw new Exception($"Stock insuficiente para {producto.descripcion}. Disponible: {producto.stock ?? 0}, Requerido: {requerido}");
                         }
 
                         // 2. Actualizar stocks
@@ -46,18 +52,13 @@ namespace Trabajo_de_Campo_y_Diploma.Controladora
                             context.Entry(producto).State = EntityState.Modified;
                         }
 
-                        // 3. Guardar el presupuesto principal
+                        // 3. Guardar el presupuesto junto con sus líneas.
+                        // EF inserta las Linea_Presupuestos en cascada a partir de la
+                        // colección del presupuesto, por lo que NO se deben agregar de nuevo
+                        // (hacerlo duplicaba las líneas en la base).
                         context.Presupuestos.Add(presupuesto);
-                        context.SaveChanges(); // Guarda primero el presupuesto para obtener el ID
-
-                        // 4. Asignar IDs y guardar líneas
-                        foreach (var item in presupuesto.Linea_Presupuestos)
-                        {
-                            item.PresupuestoId = presupuesto.PresupuestoId;
-                            context.Linea_Presupuestos.Add(item);
-                        }
-
                         context.SaveChanges();
+
                         dbContextTransaction.Commit();
 
                         return presupuesto.PresupuestoId;
@@ -89,6 +90,77 @@ namespace Trabajo_de_Campo_y_Diploma.Controladora
                     // Puedes loggear el error aquí
                     throw new Exception("Error al obtener productos: " + ex.Message);
                 }
+            }
+        }
+
+        // Lista todos los presupuestos guardados (con su cliente).
+        public List<Presupuestos> ObtenerPresupuestos()
+        {
+            using (var context = new Contexto())
+            {
+                return context.Presupuestos
+                    .Include(p => p.Cliente)
+                    .OrderByDescending(p => p.PresupuestoId)
+                    .ToList();
+            }
+        }
+
+        // Obtiene un presupuesto con sus líneas y los productos de cada línea.
+        public Presupuestos ObtenerPresupuestoConLineas(int presupuestoId)
+        {
+            using (var context = new Contexto())
+            {
+                return context.Presupuestos
+                    .Include(p => p.Cliente)
+                    .Include(p => p.Linea_Presupuestos.Select(l => l.Producto))
+                    .FirstOrDefault(p => p.PresupuestoId == presupuestoId);
+            }
+        }
+
+        // Elimina un presupuesto y sus líneas, y devuelve al stock lo que descontó.
+        public void EliminarPresupuesto(int presupuestoId)
+        {
+            using (var context = new Contexto())
+            {
+                using (var tx = context.Database.BeginTransaction())
+                {
+                    try
+                    {
+                        var lineas = context.Linea_Presupuestos
+                            .Where(l => l.PresupuestoId == presupuestoId)
+                            .ToList();
+                        foreach (var linea in lineas)
+                        {
+                            var producto = context.Productos.Find(linea.ProductoId);
+                            if (producto != null)
+                                producto.stock = (producto.stock ?? 0) + (int)linea.Cantidad;
+                        }
+                        context.Linea_Presupuestos.RemoveRange(lineas);
+
+                        var presupuesto = context.Presupuestos.Find(presupuestoId);
+                        if (presupuesto != null)
+                            context.Presupuestos.Remove(presupuesto);
+
+                        context.SaveChanges();
+                        tx.Commit();
+                    }
+                    catch (Exception ex)
+                    {
+                        tx.Rollback();
+                        throw new Exception("Error al eliminar el presupuesto. " + ex.Message);
+                    }
+                }
+            }
+        }
+
+        // Función para obtener todos los productos (para armar el presupuesto)
+        public List<Productos> ObtenerTodosLosProductos()
+        {
+            using (var context = new Contexto())
+            {
+                return context.Productos
+                    .OrderBy(p => p.descripcion)
+                    .ToList();
             }
         }
 

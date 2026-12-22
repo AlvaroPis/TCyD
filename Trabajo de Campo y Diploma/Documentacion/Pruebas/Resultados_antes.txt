@@ -1,0 +1,25 @@
+﻿CB1 | Sin productos | Error: sin productos; presupuestos +0; stock 9->9 | Guarda; presupuestos +1; stock 9->9 | FALLA
+CB2 | Producto 9999, cantidad 1 | Error: producto no encontrado; presupuestos +0; stock 9->9 | Error: producto no encontrado; presupuestos +0; stock 9->9 | PASA
+CB3 | Producto 1, cantidad stock+1 | Error: stock insuficiente; presupuestos +0; stock 9->9 | Error: stock insuficiente; presupuestos +0; stock 9->9 | PASA
+CB4 | Producto 1, cantidad 2 | Guarda; presupuestos +1; stock 9->7 | Guarda; presupuestos +1; stock 9->7 | PASA
+CB5 | Producto 1 x1 y producto 9999 x1 | Error: producto no encontrado; presupuestos +0; stock 7->7 | Error: producto no encontrado; presupuestos +0; stock 7->7 | PASA
+CB6 | Producto 1 en dos lineas que juntas superan el stock | Error: stock insuficiente; presupuestos +0; stock 7->7 | Guarda; presupuestos +1; stock 7->-1 | FALLA
+CN1 | Todos los datos validos | Cliente guardado con exito | Cliente guardado con exito | PASA
+CN2 | Nombre vacio | Complete todos los campos | Complete todos los campos | PASA
+CN3 | Nombre con solo espacios | Complete todos los campos | Cliente guardado con exito | FALLA
+CN4 | Telefono con letras | Número de telefono ingresado incorrecto | Número de telefono ingresado incorrecto | PASA
+CN5 | Email sin arroba | Email ingresado incorrecto | Email ingresado incorrecto | PASA
+CN6 | DNI con letras | DNI ingresado incorrecto | DNI ingresado incorrecto | PASA
+CN7 | DNI ya registrado | Ya existe un cliente con ese dni en la base | Ya existe un cliente con ese dni en la base | PASA
+VL1 | DNI de 7 digitos | DNI ingresado incorrecto | DNI ingresado incorrecto | PASA
+VL2 | DNI de 8 digitos | Cliente guardado con exito | Cliente guardado con exito | PASA
+VL3 | DNI de 9 digitos | DNI ingresado incorrecto | DNI ingresado incorrecto | PASA
+VL4 | Nombre de 1 caracter | Cliente guardado con exito | Cliente guardado con exito | PASA
+VL5 | Nombre de 60 caracteres | Cliente guardado con exito | Cliente guardado con exito | PASA
+VL6 | Nombre de 61 caracteres | El nombre y el email admiten hasta 60 caracteres y el teléfono hasta 20 | Excepcion: DbEntityValidationException | FALLA
+VL7 | Telefono de 1 digito | Cliente guardado con exito | Cliente guardado con exito | PASA
+VL8 | Telefono de 20 digitos | Cliente guardado con exito | Cliente guardado con exito | PASA
+VL9 | Telefono de 21 digitos | El nombre y el email admiten hasta 60 caracteres y el teléfono hasta 20 | Excepcion: DbEntityValidationException | FALLA
+VL10 | Email de 60 caracteres | Cliente guardado con exito | Cliente guardado con exito | PASA
+VL11 | Email de 61 caracteres | El nombre y el email admiten hasta 60 caracteres y el teléfono hasta 20 | Excepcion: DbEntityValidationException | FALLA
+Fallas: 6

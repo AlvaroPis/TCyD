@@ -21,6 +21,17 @@ namespace Trabajo_de_Campo_y_Diploma.Modelo
                 return instancia;
             }
         }
+
+        // Descarta el contexto cacheado (p. ej. luego de restaurar un backup),
+        // forzando una conexión nueva en el próximo acceso.
+        public static void Reset()
+        {
+            if (instancia != null)
+            {
+                try { instancia.Dispose(); } catch { }
+                instancia = null;
+            }
+        }
         public Contexto() : base("name=Contexto")
         {
             Database.SetInitializer<Contexto>(null);
@@ -39,7 +50,10 @@ namespace Trabajo_de_Campo_y_Diploma.Modelo
         public virtual DbSet<Grupos> Grupos { get; set; }
         public virtual DbSet<Permisos> Permisos { get; set; }   
         public virtual DbSet<Formularios> Formularios { get; set; } 
-        public virtual DbSet<Modulos> Modulos { get; set; } 
+        public virtual DbSet<Modulos> Modulos { get; set; }
+
+        public virtual DbSet<Orden_de_Fabricaciones> Orden_de_Fabricaciones { get; set; }
+        public virtual DbSet<Linea_Orden_de_Fabricaciones> Linea_Orden_de_Fabricaciones { get; set; }
 
 
 

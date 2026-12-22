@@ -19,7 +19,7 @@ namespace Trabajo_de_Campo_y_Diploma.Vista.Seguridad.Usuarios
         private Modelo.Usuarios Usuario;
         private int id_usuario;
         private int index;
-        Controladora.Seguridad_composite.PermisoGrupo cPermisoGrupo = Controladora.Seguridad_composite.PermisoGrupo.Obtener_instancia();
+        Controladora.Seguridad.FachadaSeguridad cSeguridad = Controladora.Seguridad.FachadaSeguridad.Obtener_instancia();
 
         public static Gestionar_usuarios Obtener_instancia()
         {
@@ -54,14 +54,10 @@ namespace Trabajo_de_Campo_y_Diploma.Vista.Seguridad.Usuarios
 
         private void ConfigurarPermisosBotones()
         {
-            buttonAgregar.Visible = true;
-            buttonModificar.Visible = true;
-            buttonEliminar.Visible = true;
-            buttonClave.Visible = true;
-            //buttonAgregar.Visible = cPermisoGrupo.valiPermiso("Agregar usuario");
-            //buttonModificar.Visible = cPermisoGrupo.valiPermiso("Modificar usuario");
-            //buttonEliminar.Visible = cPermisoGrupo.valiPermiso("Eliminar usuario");
-            //buttonClave.Visible = cPermisoGrupo.valiPermiso("Resetear clave"); 
+            buttonAgregar.Visible = cSeguridad.TienePermiso("Agregar usuario");
+            buttonModificar.Visible = cSeguridad.TienePermiso("Modificar usuario");
+            buttonEliminar.Visible = cSeguridad.TienePermiso("Eliminar usuario");
+            buttonClave.Visible = cSeguridad.TienePermiso("Resetear clave");
         }
 
         private void Gestionar_usuarios_Load(object sender, EventArgs e)
@@ -76,12 +72,11 @@ namespace Trabajo_de_Campo_y_Diploma.Vista.Seguridad.Usuarios
 
         private void Eliminar_Click(object sender, EventArgs e)
         {
-            if (MessageBox.Show("¿Está seguro que desea eliminar el cliente?", "Eliminar", MessageBoxButtons.YesNo) == DialogResult.Yes)
+            if (MessageBox.Show("¿Está seguro que desea eliminar el usuario?", "Eliminar", MessageBoxButtons.YesNo) == DialogResult.Yes)
             {
                 UsuariosFiltrados = Usuarios;
                 Usuario = new Modelo.Usuarios();
                 Usuario = UsuariosFiltrados.Where(cliente => cliente.id_usuario == id_usuario).FirstOrDefault();
-                Usuario.estado = false;
                 cUsuario.eliminarUsuario(Usuario);
                 Usuarios = cUsuario.getUsuarios();
                 filtrar();
@@ -90,36 +85,44 @@ namespace Trabajo_de_Campo_y_Diploma.Vista.Seguridad.Usuarios
 
         private void buttonAgregar_Click(object sender, EventArgs e)
         {
-            Form ventas = detalle_usuario.Obtener_instancia(0);
-            ventas.Show();
+            using (Form ventas = detalle_usuario.Obtener_instancia(0))
+                ventas.ShowDialog();
             Usuarios = cUsuario.getUsuarios();
             filtrar();
         }
 
         private void buttonModificar_Click(object sender, EventArgs e)
         {
-            Form form = detalle_usuario.Obtener_instancia(id_usuario);
-            form.Show();
+            using (Form form = detalle_usuario.Obtener_instancia(id_usuario))
+                form.ShowDialog();
             Usuarios = cUsuario.getUsuarios();
             filtrar();
         }
 
         private void dataUsuarios_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
-            index = e.RowIndex;
-            if (index != -1)
+            ActualizarSeleccion();
+        }
+
+        private void dataUsuarios_SelectionChanged(object sender, EventArgs e)
+        {
+            ActualizarSeleccion();
+        }
+
+        // Activa los botones y guarda el id del usuario de la fila seleccionada.
+        private void ActualizarSeleccion()
+        {
+            var fila = dataUsuarios.CurrentRow;
+            bool hayFila = fila != null && fila.Cells[0].Value != null;
+
+            buttonEliminar.Enabled = hayFila;
+            buttonModificar.Enabled = hayFila;
+            buttonClave.Enabled = hayFila;
+
+            if (hayFila)
             {
-                buttonAgregar.Enabled = true;
-                buttonEliminar.Enabled = true;
-                buttonModificar.Enabled = true;
-                buttonClave.Enabled = true;
-                id_usuario = Convert.ToInt32(dataUsuarios.Rows[index].Cells[0].Value);
-            }
-            else
-            {
-                buttonEliminar.Enabled = false;
-                buttonModificar.Enabled = false;
-                buttonClave.Enabled = false;
+                index = fila.Index;
+                id_usuario = Convert.ToInt32(fila.Cells[0].Value);
             }
         }
 
@@ -151,7 +154,7 @@ namespace Trabajo_de_Campo_y_Diploma.Vista.Seguridad.Usuarios
             UsuariosFiltrados = cUsuario.getUsuarios();
             if (comboBoxfiltro.Text == "Nombre" && !string.IsNullOrWhiteSpace(textBoxNombre.Text))
             {
-                UsuariosFiltrados = UsuariosFiltrados.Where(cliente => cliente.nombre.ToLower().Contains(textBoxNombre.Text.ToLower()) && cliente.estado == checkBoxSoloHabilitados.Checked).ToList();
+                UsuariosFiltrados = UsuariosFiltrados.Where(cliente => (cliente.nombre ?? "").ToLower().Contains(textBoxNombre.Text.ToLower()) && cliente.estado == checkBoxSoloHabilitados.Checked).ToList();
                 dataUsuarios.DataSource = UsuariosFiltrados;
             }
             else if (comboBoxfiltro.Text == "DNI" && !string.IsNullOrWhiteSpace(textBoxNombre.Text))
@@ -194,13 +197,16 @@ namespace Trabajo_de_Campo_y_Diploma.Vista.Seguridad.Usuarios
 
         private void buttonClave_Click(object sender, EventArgs e)
         {
-            if (MessageBox.Show("¿Está seguro que desea modificar la clave del usuario?", "Modificar", MessageBoxButtons.YesNo) == DialogResult.Yes)
+            if (MessageBox.Show("¿Está seguro que desea resetear la clave del usuario?", "Modificar", MessageBoxButtons.YesNo) == DialogResult.Yes)
             {
                 UsuariosFiltrados = Usuarios;
                 Usuario = new Modelo.Usuarios();
                 Usuario = UsuariosFiltrados.Where(cliente => cliente.id_usuario == id_usuario).FirstOrDefault();
-                Usuario.clave = "";
+                string clave = cUsuario.AsignarClaveProvisoria(Usuario);
                 cUsuario.modificarUsuario(Usuario);
+                MessageBox.Show("Clave provisoria de '" + Usuario.usuario + "': " + clave +
+                    "\r\n\r\nInfórmesela al usuario: la va a necesitar para entrar y elegir su contraseña.",
+                    "Clave reseteada", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 Usuarios = cUsuario.getUsuarios();
                 filtrar();
             }

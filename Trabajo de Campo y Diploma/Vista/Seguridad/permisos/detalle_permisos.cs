@@ -44,9 +44,15 @@ namespace Trabajo_de_Campo_y_Diploma.Vista.Seguridad.permisos
             {
                 permiso = cPermiso.getPermiso(id_permiso).FirstOrDefault();
                 txtnombre.Text = permiso.nombre_permiso;
-                drpFormulario.SelectedValue = permiso.id_formulario;
-                checkEstado.Checked = (bool)permiso.estado;
+                if (permiso.id_formulario != null)
+                    drpFormulario.SelectedValue = permiso.id_formulario;
+                checkEstado.Checked = permiso.estado != false;
             }
+            else
+            {
+                checkEstado.Checked = true;
+            }
+            txtnombre.MaxLength = 50; // largo de la columna en la base
         }
 
         private void detalle_permisos_Load(object sender, EventArgs e)
@@ -56,23 +62,39 @@ namespace Trabajo_de_Campo_y_Diploma.Vista.Seguridad.permisos
 
         private void button1_Click(object sender, EventArgs e)
         {
+            string nombre = txtnombre.Text.Trim();
+            if (nombre == "" || drpFormulario.SelectedValue == null)
+            {
+                MessageBox.Show("Complete el nombre y el formulario.", "Permiso",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
+            // Los permisos se controlan por nombre: no puede haber dos iguales.
+            if (cPermiso.getPermisos().Any(p => p.id_permiso != id_permiso &&
+                string.Equals(p.nombre_permiso, nombre, StringComparison.OrdinalIgnoreCase)))
+            {
+                MessageBox.Show("Ya existe un permiso con ese nombre.", "Permiso",
+                    MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return;
+            }
+
             if (id_permiso == 0)
             {
                 permiso = new Modelo.Permisos();
-                permiso.nombre_permiso = txtnombre.Text;
+                permiso.nombre_permiso = nombre;
                 permiso.estado = checkEstado.Checked;
                 permiso.id_formulario = (int)drpFormulario.SelectedValue;
                 cPermiso.agregarPermiso(permiso);
             }
             else
             {
-                permiso.nombre_permiso = txtnombre.Text;
+                permiso.nombre_permiso = nombre;
                 permiso.estado = checkEstado.Checked;
                 permiso.id_formulario = (int)drpFormulario.SelectedValue;
                 cPermiso.modificarPermiso(permiso);
             }
             MessageBox.Show("Permiso guardado con exito");
-            Vista.Seguridad.permisos.Gestionar_permisos.Obtener_instancia().filtrar();
             this.Close();
         }
 

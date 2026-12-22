@@ -44,6 +44,10 @@ namespace Trabajo_de_Campo_y_Diploma.Vista.Clientes
                 else
                     checkEstado.Checked = false;
             }
+            else
+            {
+                checkEstado.Checked = true; // un cliente nuevo nace activo
+            }
         }
 
         private void groupBox1_Enter(object sender, EventArgs e)
@@ -90,14 +94,20 @@ namespace Trabajo_de_Campo_y_Diploma.Vista.Clientes
                 cCliente.modificarCliente(cliente);
             }
             MessageBox.Show("Cliente guardado con exito");
-            Vista.Clientes.Gestionar_clientes.Obtener_instancia().filtrar();
             this.Close();
         }
         private bool ValidarDatos()
         {
-            if (txtdni.Text == "" || txtnombre.Text == "" || txtemail.Text == "" || txtTEL.Text == "")
+            if (txtdni.Text == "" || string.IsNullOrWhiteSpace(txtnombre.Text) || txtemail.Text == "" || txtTEL.Text == "")
             {
                 MessageBox.Show("Complete todos los campos", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return false;
+            }
+
+            // Largos máximos de las columnas de la base.
+            if (txtnombre.Text.Length > 60 || txtemail.Text.Length > 60 || txtTEL.Text.Length > 20)
+            {
+                MessageBox.Show("El nombre y el email admiten hasta 60 caracteres y el teléfono hasta 20", "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return false;
             }
 
@@ -130,7 +140,7 @@ namespace Trabajo_de_Campo_y_Diploma.Vista.Clientes
                 return false;
             }
 
-            if (id != 0 && clienteValidar != null && clienteValidar != cliente)
+            if (id != 0 && clienteValidar != null && clienteValidar.id_cliente != id)
             {
                 MessageBox.Show("Ya existe un cliente con ese dni en la base", "Error DNI", MessageBoxButtons.OK, MessageBoxIcon.Error);
                 this.txtdni.Focus();

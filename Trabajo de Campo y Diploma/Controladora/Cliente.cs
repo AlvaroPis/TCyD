@@ -25,7 +25,7 @@ namespace Trabajo_de_Campo_y_Diploma.Controladora
 
         public List<Trabajo_de_Campo_y_Diploma.Modelo.Clientes> GetCliente(int dni)
         {
-            var clientesConDni = from cliente in Trabajo_de_Campo_y_Diploma.Modelo.Contexto.Obtener_instancia().Clientes
+            var clientesConDni = from cliente in Trabajo_de_Campo_y_Diploma.Modelo.Contexto.Obtener_instancia().Clientes.AsNoTracking()
                                  where cliente.dni == dni
                                  select cliente;
             return clientesConDni.ToList();
@@ -33,7 +33,7 @@ namespace Trabajo_de_Campo_y_Diploma.Controladora
 
         public List<Trabajo_de_Campo_y_Diploma.Modelo.Clientes> GetClienteID(int id_cliente)
         {
-            var clientes = from cliente in Trabajo_de_Campo_y_Diploma.Modelo.Contexto.Obtener_instancia().Clientes
+            var clientes = from cliente in Trabajo_de_Campo_y_Diploma.Modelo.Contexto.Obtener_instancia().Clientes.AsNoTracking()
                            where cliente.id_cliente == id_cliente
                            select cliente;
             return clientes.ToList();
@@ -41,28 +41,38 @@ namespace Trabajo_de_Campo_y_Diploma.Controladora
 
         public System.Collections.IList getClientes()
         {
-            var clientesConDni = from cliente in Trabajo_de_Campo_y_Diploma.Modelo.Contexto.Obtener_instancia().Clientes
+            var clientesConDni = from cliente in Trabajo_de_Campo_y_Diploma.Modelo.Contexto.Obtener_instancia().Clientes.AsNoTracking()
                                  select cliente;
             return clientesConDni.ToList();
         }
 
+        // Cada guardado usa su propio contexto: si falla, el dato inválido no queda
+        // pendiente en el contexto compartido bloqueando los guardados siguientes.
         public void agregarCliente(Trabajo_de_Campo_y_Diploma.Modelo.Clientes cliente)
         {
-            Trabajo_de_Campo_y_Diploma.Modelo.Contexto.Obtener_instancia().Clientes.Add(cliente);
-            Trabajo_de_Campo_y_Diploma.Modelo.Contexto.Obtener_instancia().SaveChanges();
+            using (var ctx = new Contexto())
+            {
+                ctx.Clientes.Add(cliente);
+                ctx.SaveChanges();
+            }
         }
 
         public void modificarCliente(Trabajo_de_Campo_y_Diploma.Modelo.Clientes cliente)
         {
-            Trabajo_de_Campo_y_Diploma.Modelo.Contexto.Obtener_instancia().Entry(cliente).State = System.Data.Entity.EntityState.Modified;
-            Trabajo_de_Campo_y_Diploma.Modelo.Contexto.Obtener_instancia().SaveChanges();
+            using (var ctx = new Contexto())
+            {
+                var existente = ctx.Clientes.Find(cliente.id_cliente);
+                if (existente == null) return;
+                ctx.Entry(existente).CurrentValues.SetValues(cliente);
+                ctx.SaveChanges();
+            }
         }
 
+        // Baja lógica: el cliente queda inactivo y conserva sus datos.
         public void eliminarCliente(Trabajo_de_Campo_y_Diploma.Modelo.Clientes cliente)
         {
             cliente.estado = false;
-            Trabajo_de_Campo_y_Diploma.Modelo.Contexto.Obtener_instancia().Entry(cliente).State = System.Data.Entity.EntityState.Modified;
-            Trabajo_de_Campo_y_Diploma.Modelo.Contexto.Obtener_instancia().SaveChanges();
+            modificarCliente(cliente);
         }
 
     }

@@ -28,244 +28,349 @@
         /// </summary>
         private void InitializeComponent()
         {
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
-            this.groupBox1 = new System.Windows.Forms.GroupBox();
-            this.groupBox2 = new System.Windows.Forms.GroupBox();
-            this.comboBoxProductos = new System.Windows.Forms.ComboBox();
-            this.numericUpDownCantidad = new System.Windows.Forms.NumericUpDown();
-            this.btnAgregarProducto = new System.Windows.Forms.Button();
-            this.dataGridViewProductos = new System.Windows.Forms.DataGridView();
-            this.label1 = new System.Windows.Forms.Label();
-            this.label2 = new System.Windows.Forms.Label();
-            this.label3 = new System.Windows.Forms.Label();
-            this.dataGridViewPresupuesto = new System.Windows.Forms.DataGridView();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyleProdCosto = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyleCosto = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyleSubtotal = new System.Windows.Forms.DataGridViewCellStyle();
+            this.lblTitulo = new System.Windows.Forms.Label();
+            this.lblCliente = new System.Windows.Forms.Label();
+            this.comboCliente = new System.Windows.Forms.ComboBox();
+            this.lblProductos = new System.Windows.Forms.Label();
+            this.lblPresupuesto = new System.Windows.Forms.Label();
+            this.lblCantidad = new System.Windows.Forms.Label();
+            this.numCantidad = new System.Windows.Forms.NumericUpDown();
+            this.btnAgregar = new System.Windows.Forms.Button();
+            this.dataProductos = new System.Windows.Forms.DataGridView();
+            this.colProdCodigo = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colProdDescripcion = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colProdCosto = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.dataPresupuesto = new System.Windows.Forms.DataGridView();
+            this.colCodigo = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colDescripcion = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colCantidad = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colCosto = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colSubtotal = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.lblTotalTexto = new System.Windows.Forms.Label();
             this.lblTotal = new System.Windows.Forms.Label();
+            this.btnVerPresupuestos = new System.Windows.Forms.Button();
             this.btnGuardarPresupuesto = new System.Windows.Forms.Button();
-            this.btnCancelar = new System.Windows.Forms.Button();
-            this.ProductoId = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.descripcion = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.stock = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.costo_producto = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.groupBox1.SuspendLayout();
-            this.groupBox2.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.numericUpDownCantidad)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.dataGridViewProductos)).BeginInit();
-            ((System.ComponentModel.ISupportInitialize)(this.dataGridViewPresupuesto)).BeginInit();
+            this.btnSalir = new System.Windows.Forms.Button();
+            ((System.ComponentModel.ISupportInitialize)(this.numCantidad)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.dataProductos)).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)(this.dataPresupuesto)).BeginInit();
             this.SuspendLayout();
-            // 
-            // groupBox1
-            // 
-            this.groupBox1.Controls.Add(this.label3);
-            this.groupBox1.Controls.Add(this.dataGridViewProductos);
-            this.groupBox1.Controls.Add(this.btnAgregarProducto);
-            this.groupBox1.Controls.Add(this.numericUpDownCantidad);
-            this.groupBox1.Controls.Add(this.comboBoxProductos);
-            this.groupBox1.Location = new System.Drawing.Point(68, 112);
-            this.groupBox1.Name = "groupBox1";
-            this.groupBox1.Size = new System.Drawing.Size(524, 409);
-            this.groupBox1.TabIndex = 0;
-            this.groupBox1.TabStop = false;
-            // 
-            // groupBox2
-            // 
-            this.groupBox2.Controls.Add(this.btnCancelar);
-            this.groupBox2.Controls.Add(this.btnGuardarPresupuesto);
-            this.groupBox2.Controls.Add(this.lblTotal);
-            this.groupBox2.Controls.Add(this.dataGridViewPresupuesto);
-            this.groupBox2.Location = new System.Drawing.Point(717, 112);
-            this.groupBox2.Name = "groupBox2";
-            this.groupBox2.Size = new System.Drawing.Size(370, 409);
-            this.groupBox2.TabIndex = 1;
-            this.groupBox2.TabStop = false;
-            // 
-            // comboBoxProductos
-            // 
-            this.comboBoxProductos.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.comboBoxProductos.FormattingEnabled = true;
-            this.comboBoxProductos.Location = new System.Drawing.Point(120, 44);
-            this.comboBoxProductos.Name = "comboBoxProductos";
-            this.comboBoxProductos.Size = new System.Drawing.Size(314, 24);
-            this.comboBoxProductos.TabIndex = 0;
-            // 
-            // numericUpDownCantidad
-            // 
-            this.numericUpDownCantidad.Location = new System.Drawing.Point(291, 97);
-            this.numericUpDownCantidad.Minimum = new decimal(new int[] {
+            //
+            // lblTitulo
+            //
+            this.lblTitulo.AutoSize = true;
+            this.lblTitulo.Font = new System.Drawing.Font("Microsoft Sans Serif", 18F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblTitulo.Location = new System.Drawing.Point(24, 18);
+            this.lblTitulo.Name = "lblTitulo";
+            this.lblTitulo.Size = new System.Drawing.Size(324, 37);
+            this.lblTitulo.TabIndex = 0;
+            this.lblTitulo.Text = "Generar Presupuesto";
+            //
+            // lblCliente
+            //
+            this.lblCliente.AutoSize = true;
+            this.lblCliente.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCliente.Location = new System.Drawing.Point(440, 28);
+            this.lblCliente.Name = "lblCliente";
+            this.lblCliente.Size = new System.Drawing.Size(63, 18);
+            this.lblCliente.TabIndex = 13;
+            this.lblCliente.Text = "Cliente:";
+            //
+            // comboCliente
+            //
+            this.comboCliente.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.comboCliente.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
+            this.comboCliente.FormattingEnabled = true;
+            this.comboCliente.Location = new System.Drawing.Point(513, 26);
+            this.comboCliente.Name = "comboCliente";
+            this.comboCliente.Size = new System.Drawing.Size(400, 25);
+            this.comboCliente.TabIndex = 14;
+            //
+            // lblProductos
+            //
+            this.lblProductos.AutoSize = true;
+            this.lblProductos.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblProductos.Location = new System.Drawing.Point(24, 68);
+            this.lblProductos.Name = "lblProductos";
+            this.lblProductos.Size = new System.Drawing.Size(185, 18);
+            this.lblProductos.TabIndex = 1;
+            this.lblProductos.Text = "Productos disponibles";
+            //
+            // lblPresupuesto
+            //
+            this.lblPresupuesto.AutoSize = true;
+            this.lblPresupuesto.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblPresupuesto.Location = new System.Drawing.Point(536, 68);
+            this.lblPresupuesto.Name = "lblPresupuesto";
+            this.lblPresupuesto.Size = new System.Drawing.Size(103, 18);
+            this.lblPresupuesto.TabIndex = 2;
+            this.lblPresupuesto.Text = "Presupuesto";
+            //
+            // dataProductos
+            //
+            this.dataProductos.AllowUserToAddRows = false;
+            this.dataProductos.AllowUserToDeleteRows = false;
+            this.dataProductos.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
+            | System.Windows.Forms.AnchorStyles.Left))));
+            this.dataProductos.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dataProductos.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dataProductos.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colProdCodigo,
+            this.colProdDescripcion,
+            this.colProdCosto});
+            this.dataProductos.Location = new System.Drawing.Point(24, 92);
+            this.dataProductos.MultiSelect = false;
+            this.dataProductos.Name = "dataProductos";
+            this.dataProductos.ReadOnly = true;
+            this.dataProductos.RowHeadersWidth = 51;
+            this.dataProductos.RowTemplate.Height = 24;
+            this.dataProductos.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.dataProductos.Size = new System.Drawing.Size(470, 356);
+            this.dataProductos.TabIndex = 3;
+            //
+            // colProdCodigo
+            //
+            this.colProdCodigo.HeaderText = "Código";
+            this.colProdCodigo.MinimumWidth = 6;
+            this.colProdCodigo.Name = "colProdCodigo";
+            this.colProdCodigo.ReadOnly = true;
+            this.colProdCodigo.FillWeight = 60F;
+            //
+            // colProdDescripcion
+            //
+            this.colProdDescripcion.HeaderText = "Descripción";
+            this.colProdDescripcion.MinimumWidth = 6;
+            this.colProdDescripcion.Name = "colProdDescripcion";
+            this.colProdDescripcion.ReadOnly = true;
+            this.colProdDescripcion.FillWeight = 160F;
+            //
+            // colProdCosto
+            //
+            dataGridViewCellStyleProdCosto.Format = "C2";
+            this.colProdCosto.DefaultCellStyle = dataGridViewCellStyleProdCosto;
+            this.colProdCosto.HeaderText = "Costo";
+            this.colProdCosto.MinimumWidth = 6;
+            this.colProdCosto.Name = "colProdCosto";
+            this.colProdCosto.ReadOnly = true;
+            this.colProdCosto.FillWeight = 90F;
+            //
+            // lblCantidad
+            //
+            this.lblCantidad.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.lblCantidad.AutoSize = true;
+            this.lblCantidad.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCantidad.Location = new System.Drawing.Point(24, 466);
+            this.lblCantidad.Name = "lblCantidad";
+            this.lblCantidad.Size = new System.Drawing.Size(74, 18);
+            this.lblCantidad.TabIndex = 4;
+            this.lblCantidad.Text = "Cantidad:";
+            //
+            // numCantidad
+            //
+            this.numCantidad.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.numCantidad.Location = new System.Drawing.Point(104, 464);
+            this.numCantidad.Maximum = new decimal(new int[] {
+            100000,
+            0,
+            0,
+            0});
+            this.numCantidad.Minimum = new decimal(new int[] {
             1,
             0,
             0,
             0});
-            this.numericUpDownCantidad.Name = "numericUpDownCantidad";
-            this.numericUpDownCantidad.Size = new System.Drawing.Size(82, 22);
-            this.numericUpDownCantidad.TabIndex = 1;
-            this.numericUpDownCantidad.Value = new decimal(new int[] {
+            this.numCantidad.Name = "numCantidad";
+            this.numCantidad.Size = new System.Drawing.Size(90, 22);
+            this.numCantidad.TabIndex = 5;
+            this.numCantidad.Value = new decimal(new int[] {
             1,
             0,
             0,
             0});
-            // 
-            // btnAgregarProducto
-            // 
-            this.btnAgregarProducto.Location = new System.Drawing.Point(149, 141);
-            this.btnAgregarProducto.Name = "btnAgregarProducto";
-            this.btnAgregarProducto.Size = new System.Drawing.Size(254, 32);
-            this.btnAgregarProducto.TabIndex = 2;
-            this.btnAgregarProducto.Text = "Agregar Producto al Presupuesto";
-            this.btnAgregarProducto.UseVisualStyleBackColor = true;
-            this.btnAgregarProducto.Click += new System.EventHandler(this.btnAgregarProducto_Click);
-            // 
-            // dataGridViewProductos
-            // 
-            this.dataGridViewProductos.AllowUserToAddRows = false;
-            this.dataGridViewProductos.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Left) 
+            //
+            // btnAgregar
+            //
+            this.btnAgregar.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.btnAgregar.BackColor = System.Drawing.Color.SeaGreen;
+            this.btnAgregar.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnAgregar.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Bold);
+            this.btnAgregar.ForeColor = System.Drawing.Color.White;
+            this.btnAgregar.Location = new System.Drawing.Point(210, 458);
+            this.btnAgregar.Name = "btnAgregar";
+            this.btnAgregar.Size = new System.Drawing.Size(160, 34);
+            this.btnAgregar.TabIndex = 6;
+            this.btnAgregar.Text = "Agregar  >>";
+            this.btnAgregar.UseVisualStyleBackColor = false;
+            this.btnAgregar.Click += new System.EventHandler(this.btnAgregar_Click);
+            //
+            // dataPresupuesto
+            //
+            this.dataPresupuesto.AllowUserToAddRows = false;
+            this.dataPresupuesto.AllowUserToDeleteRows = false;
+            this.dataPresupuesto.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom)
+            | System.Windows.Forms.AnchorStyles.Left)
             | System.Windows.Forms.AnchorStyles.Right)));
-            this.dataGridViewProductos.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.dataGridViewProductos.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dataGridViewProductos.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
-            this.ProductoId,
-            this.descripcion,
-            this.stock,
-            this.costo_producto});
-            this.dataGridViewProductos.Location = new System.Drawing.Point(6, 197);
-            this.dataGridViewProductos.Name = "dataGridViewProductos";
-            this.dataGridViewProductos.ReadOnly = true;
-            this.dataGridViewProductos.RowHeadersWidth = 51;
-            this.dataGridViewProductos.RowTemplate.Height = 24;
-            this.dataGridViewProductos.Size = new System.Drawing.Size(518, 206);
-            this.dataGridViewProductos.TabIndex = 3;
-            // 
-            // label1
-            // 
-            this.label1.AutoSize = true;
-            this.label1.Font = new System.Drawing.Font("Microsoft Sans Serif", 16F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label1.Location = new System.Drawing.Point(199, 51);
-            this.label1.Name = "label1";
-            this.label1.Size = new System.Drawing.Size(285, 31);
-            this.label1.TabIndex = 2;
-            this.label1.Text = "Productos Disponibles";
-            // 
-            // label2
-            // 
-            this.label2.AutoSize = true;
-            this.label2.Font = new System.Drawing.Font("Microsoft Sans Serif", 16F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label2.Location = new System.Drawing.Point(775, 51);
-            this.label2.Name = "label2";
-            this.label2.Size = new System.Drawing.Size(250, 31);
-            this.label2.TabIndex = 3;
-            this.label2.Text = "Presupuesto Actual";
-            // 
-            // label3
-            // 
-            this.label3.AutoSize = true;
-            this.label3.Font = new System.Drawing.Font("Microsoft Sans Serif", 11F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.label3.Location = new System.Drawing.Point(185, 97);
-            this.label3.Name = "label3";
-            this.label3.Size = new System.Drawing.Size(84, 24);
-            this.label3.TabIndex = 4;
-            this.label3.Text = "Cantidad";
-            // 
-            // dataGridViewPresupuesto
-            // 
-            this.dataGridViewPresupuesto.AllowUserToDeleteRows = false;
-            this.dataGridViewPresupuesto.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.dataGridViewPresupuesto.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
-            this.dataGridViewPresupuesto.Location = new System.Drawing.Point(6, 10);
-            this.dataGridViewPresupuesto.Name = "dataGridViewPresupuesto";
-            this.dataGridViewPresupuesto.ReadOnly = true;
-            this.dataGridViewPresupuesto.RowHeadersWidth = 51;
-            this.dataGridViewPresupuesto.RowTemplate.Height = 24;
-            this.dataGridViewPresupuesto.Size = new System.Drawing.Size(358, 253);
-            this.dataGridViewPresupuesto.TabIndex = 0;
-            this.dataGridViewPresupuesto.CellContentClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dataGridViewPresupuesto_CellContentClick);
-            this.dataGridViewPresupuesto.CellEndEdit += new System.Windows.Forms.DataGridViewCellEventHandler(this.dataGridViewPresupuesto_CellEndEdit);
-            // 
+            this.dataPresupuesto.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dataPresupuesto.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dataPresupuesto.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colCodigo,
+            this.colDescripcion,
+            this.colCantidad,
+            this.colCosto,
+            this.colSubtotal});
+            this.dataPresupuesto.Location = new System.Drawing.Point(536, 92);
+            this.dataPresupuesto.MultiSelect = false;
+            this.dataPresupuesto.Name = "dataPresupuesto";
+            this.dataPresupuesto.ReadOnly = true;
+            this.dataPresupuesto.RowHeadersWidth = 51;
+            this.dataPresupuesto.RowTemplate.Height = 24;
+            this.dataPresupuesto.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.dataPresupuesto.Size = new System.Drawing.Size(624, 356);
+            this.dataPresupuesto.TabIndex = 7;
+            this.dataPresupuesto.CellDoubleClick += new System.Windows.Forms.DataGridViewCellEventHandler(this.dataPresupuesto_CellDoubleClick);
+            //
+            // colCodigo
+            //
+            this.colCodigo.HeaderText = "Código";
+            this.colCodigo.MinimumWidth = 6;
+            this.colCodigo.Name = "colCodigo";
+            this.colCodigo.ReadOnly = true;
+            this.colCodigo.FillWeight = 60F;
+            //
+            // colDescripcion
+            //
+            this.colDescripcion.HeaderText = "Descripción";
+            this.colDescripcion.MinimumWidth = 6;
+            this.colDescripcion.Name = "colDescripcion";
+            this.colDescripcion.ReadOnly = true;
+            this.colDescripcion.FillWeight = 150F;
+            //
+            // colCantidad
+            //
+            this.colCantidad.HeaderText = "Cantidad";
+            this.colCantidad.MinimumWidth = 6;
+            this.colCantidad.Name = "colCantidad";
+            this.colCantidad.ReadOnly = true;
+            this.colCantidad.FillWeight = 70F;
+            //
+            // colCosto
+            //
+            dataGridViewCellStyleCosto.Format = "C2";
+            this.colCosto.DefaultCellStyle = dataGridViewCellStyleCosto;
+            this.colCosto.HeaderText = "Costo";
+            this.colCosto.MinimumWidth = 6;
+            this.colCosto.Name = "colCosto";
+            this.colCosto.ReadOnly = true;
+            this.colCosto.FillWeight = 90F;
+            //
+            // colSubtotal
+            //
+            dataGridViewCellStyleSubtotal.Format = "C2";
+            this.colSubtotal.DefaultCellStyle = dataGridViewCellStyleSubtotal;
+            this.colSubtotal.HeaderText = "Subtotal";
+            this.colSubtotal.MinimumWidth = 6;
+            this.colSubtotal.Name = "colSubtotal";
+            this.colSubtotal.ReadOnly = true;
+            this.colSubtotal.FillWeight = 90F;
+            //
+            // lblTotalTexto
+            //
+            this.lblTotalTexto.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblTotalTexto.AutoSize = true;
+            this.lblTotalTexto.Font = new System.Drawing.Font("Microsoft Sans Serif", 14F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblTotalTexto.Location = new System.Drawing.Point(536, 462);
+            this.lblTotalTexto.Name = "lblTotalTexto";
+            this.lblTotalTexto.Size = new System.Drawing.Size(80, 24);
+            this.lblTotalTexto.TabIndex = 8;
+            this.lblTotalTexto.Text = "Total:";
+            //
             // lblTotal
-            // 
+            //
+            this.lblTotal.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
             this.lblTotal.AutoSize = true;
-            this.lblTotal.Font = new System.Drawing.Font("Microsoft Sans Serif", 13F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblTotal.Location = new System.Drawing.Point(128, 281);
+            this.lblTotal.Font = new System.Drawing.Font("Microsoft Sans Serif", 14F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblTotal.ForeColor = System.Drawing.Color.Green;
+            this.lblTotal.Location = new System.Drawing.Point(622, 462);
             this.lblTotal.Name = "lblTotal";
-            this.lblTotal.Size = new System.Drawing.Size(89, 26);
-            this.lblTotal.TabIndex = 1;
-            this.lblTotal.Text = "\"$0.00\"";
-            // 
+            this.lblTotal.Size = new System.Drawing.Size(63, 24);
+            this.lblTotal.TabIndex = 9;
+            this.lblTotal.Text = "$0.00";
+            //
+            // btnVerPresupuestos
+            //
+            this.btnVerPresupuestos.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnVerPresupuestos.BackColor = System.Drawing.Color.MediumPurple;
+            this.btnVerPresupuestos.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnVerPresupuestos.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Bold);
+            this.btnVerPresupuestos.ForeColor = System.Drawing.Color.White;
+            this.btnVerPresupuestos.Location = new System.Drawing.Point(830, 456);
+            this.btnVerPresupuestos.Name = "btnVerPresupuestos";
+            this.btnVerPresupuestos.Size = new System.Drawing.Size(105, 36);
+            this.btnVerPresupuestos.TabIndex = 10;
+            this.btnVerPresupuestos.Text = "Ver Presupuestos";
+            this.btnVerPresupuestos.UseVisualStyleBackColor = false;
+            this.btnVerPresupuestos.Click += new System.EventHandler(this.btnVerPresupuestos_Click);
+            //
             // btnGuardarPresupuesto
-            // 
-            this.btnGuardarPresupuesto.BackColor = System.Drawing.Color.Lime;
-            this.btnGuardarPresupuesto.Location = new System.Drawing.Point(79, 310);
+            //
+            this.btnGuardarPresupuesto.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnGuardarPresupuesto.BackColor = System.Drawing.Color.LimeGreen;
+            this.btnGuardarPresupuesto.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnGuardarPresupuesto.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Bold);
+            this.btnGuardarPresupuesto.ForeColor = System.Drawing.Color.White;
+            this.btnGuardarPresupuesto.Location = new System.Drawing.Point(941, 456);
             this.btnGuardarPresupuesto.Name = "btnGuardarPresupuesto";
-            this.btnGuardarPresupuesto.Size = new System.Drawing.Size(182, 35);
-            this.btnGuardarPresupuesto.TabIndex = 2;
-            this.btnGuardarPresupuesto.Text = "Guardar Presupuesto";
+            this.btnGuardarPresupuesto.Size = new System.Drawing.Size(105, 36);
+            this.btnGuardarPresupuesto.TabIndex = 11;
+            this.btnGuardarPresupuesto.Text = "Guardar";
             this.btnGuardarPresupuesto.UseVisualStyleBackColor = false;
             this.btnGuardarPresupuesto.Click += new System.EventHandler(this.btnGuardarPresupuesto_Click);
-            // 
-            // btnCancelar
-            // 
-            this.btnCancelar.BackColor = System.Drawing.Color.OrangeRed;
-            this.btnCancelar.Location = new System.Drawing.Point(79, 351);
-            this.btnCancelar.Name = "btnCancelar";
-            this.btnCancelar.Size = new System.Drawing.Size(182, 29);
-            this.btnCancelar.TabIndex = 3;
-            this.btnCancelar.Text = "Cancelar";
-            this.btnCancelar.UseVisualStyleBackColor = false;
-            this.btnCancelar.Click += new System.EventHandler(this.btnCancelar_Click);
-            // 
-            // ProductoId
-            // 
-            this.ProductoId.DataPropertyName = "ProductoId";
-            this.ProductoId.HeaderText = "Column1";
-            this.ProductoId.MinimumWidth = 6;
-            this.ProductoId.Name = "ProductoId";
-            this.ProductoId.ReadOnly = true;
-            this.ProductoId.Visible = false;
-            // 
-            // descripcion
-            // 
-            this.descripcion.HeaderText = "Descripción";
-            this.descripcion.MinimumWidth = 6;
-            this.descripcion.Name = "descripcion";
-            this.descripcion.ReadOnly = true;
-            // 
-            // stock
-            // 
-            this.stock.HeaderText = "Stock";
-            this.stock.MinimumWidth = 6;
-            this.stock.Name = "stock";
-            this.stock.ReadOnly = true;
-            // 
-            // costo_producto
-            // 
-            dataGridViewCellStyle1.Format = "C2";
-            this.costo_producto.DefaultCellStyle = dataGridViewCellStyle1;
-            this.costo_producto.HeaderText = "Precio";
-            this.costo_producto.MinimumWidth = 6;
-            this.costo_producto.Name = "costo_producto";
-            this.costo_producto.ReadOnly = true;
-            // 
+            //
+            // btnSalir
+            //
+            this.btnSalir.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnSalir.BackColor = System.Drawing.Color.OrangeRed;
+            this.btnSalir.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnSalir.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F, System.Drawing.FontStyle.Bold);
+            this.btnSalir.ForeColor = System.Drawing.Color.White;
+            this.btnSalir.Location = new System.Drawing.Point(1052, 456);
+            this.btnSalir.Name = "btnSalir";
+            this.btnSalir.Size = new System.Drawing.Size(105, 36);
+            this.btnSalir.TabIndex = 12;
+            this.btnSalir.Text = "Salir";
+            this.btnSalir.UseVisualStyleBackColor = false;
+            this.btnSalir.Click += new System.EventHandler(this.btnSalir_Click);
+            //
             // Generar_presupuestos
-            // 
+            //
             this.AutoScaleDimensions = new System.Drawing.SizeF(8F, 16F);
             this.AutoScaleMode = System.Windows.Forms.AutoScaleMode.Font;
-            this.ClientSize = new System.Drawing.Size(1221, 777);
-            this.Controls.Add(this.label2);
-            this.Controls.Add(this.label1);
-            this.Controls.Add(this.groupBox2);
-            this.Controls.Add(this.groupBox1);
+            this.ClientSize = new System.Drawing.Size(1184, 511);
+            this.Controls.Add(this.btnSalir);
+            this.Controls.Add(this.btnGuardarPresupuesto);
+            this.Controls.Add(this.btnVerPresupuestos);
+            this.Controls.Add(this.lblTotal);
+            this.Controls.Add(this.lblTotalTexto);
+            this.Controls.Add(this.dataPresupuesto);
+            this.Controls.Add(this.btnAgregar);
+            this.Controls.Add(this.numCantidad);
+            this.Controls.Add(this.lblCantidad);
+            this.Controls.Add(this.dataProductos);
+            this.Controls.Add(this.lblPresupuesto);
+            this.Controls.Add(this.comboCliente);
+            this.Controls.Add(this.lblCliente);
+            this.Controls.Add(this.lblProductos);
+            this.Controls.Add(this.lblTitulo);
             this.Name = "Generar_presupuestos";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
-            this.Text = "Generar_presupuestos";
+            this.Text = "Generar Presupuesto";
             this.Load += new System.EventHandler(this.Generar_presupuestos_Load);
-            this.groupBox1.ResumeLayout(false);
-            this.groupBox1.PerformLayout();
-            this.groupBox2.ResumeLayout(false);
-            this.groupBox2.PerformLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.numericUpDownCantidad)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.dataGridViewProductos)).EndInit();
-            ((System.ComponentModel.ISupportInitialize)(this.dataGridViewPresupuesto)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.numCantidad)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.dataProductos)).EndInit();
+            ((System.ComponentModel.ISupportInitialize)(this.dataPresupuesto)).EndInit();
             this.ResumeLayout(false);
             this.PerformLayout();
 
@@ -273,22 +378,28 @@
 
         #endregion
 
-        private System.Windows.Forms.GroupBox groupBox1;
-        private System.Windows.Forms.GroupBox groupBox2;
-        private System.Windows.Forms.DataGridView dataGridViewProductos;
-        private System.Windows.Forms.Button btnAgregarProducto;
-        private System.Windows.Forms.NumericUpDown numericUpDownCantidad;
-        private System.Windows.Forms.ComboBox comboBoxProductos;
-        private System.Windows.Forms.Label label3;
-        private System.Windows.Forms.Label label1;
-        private System.Windows.Forms.Label label2;
+        private System.Windows.Forms.Label lblTitulo;
+        private System.Windows.Forms.Label lblCliente;
+        private System.Windows.Forms.ComboBox comboCliente;
+        private System.Windows.Forms.Label lblProductos;
+        private System.Windows.Forms.Label lblPresupuesto;
+        private System.Windows.Forms.Label lblCantidad;
+        private System.Windows.Forms.NumericUpDown numCantidad;
+        private System.Windows.Forms.Button btnAgregar;
+        private System.Windows.Forms.DataGridView dataProductos;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colProdCodigo;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colProdDescripcion;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colProdCosto;
+        private System.Windows.Forms.DataGridView dataPresupuesto;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colCodigo;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colDescripcion;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colCantidad;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colCosto;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colSubtotal;
+        private System.Windows.Forms.Label lblTotalTexto;
         private System.Windows.Forms.Label lblTotal;
-        private System.Windows.Forms.DataGridView dataGridViewPresupuesto;
-        private System.Windows.Forms.Button btnCancelar;
+        private System.Windows.Forms.Button btnVerPresupuestos;
         private System.Windows.Forms.Button btnGuardarPresupuesto;
-        private System.Windows.Forms.DataGridViewTextBoxColumn ProductoId;
-        private System.Windows.Forms.DataGridViewTextBoxColumn descripcion;
-        private System.Windows.Forms.DataGridViewTextBoxColumn stock;
-        private System.Windows.Forms.DataGridViewTextBoxColumn costo_producto;
+        private System.Windows.Forms.Button btnSalir;
     }
 }

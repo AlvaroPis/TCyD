@@ -66,34 +66,33 @@ namespace Trabajo_de_Campo_y_Diploma.Vista.Clientes
 
         private void ConfigurarPermisosBotones()
         {
-            buttonAgregar.Show();
-            buttonModificar.Show();
-            buttonEliminar.Show();
-            //buttonAgregar.Visible = cPermisoGrupo.valiPermiso("Agregar cliente");
-            //buttonModificar.Visible = cPermisoGrupo.valiPermiso("Modificar cliente");
-            //buttonEliminar.Visible = cPermisoGrupo.valiPermiso("Eliminar cliente");
-
+            buttonAgregar.Visible = cPermisoGrupo.valiPermiso("Agregar cliente");
+            buttonModificar.Visible = cPermisoGrupo.valiPermiso("Modificar cliente");
+            buttonEliminar.Visible = cPermisoGrupo.valiPermiso("Eliminar cliente");
         }
 
         public void filtrar()
         {
             clientes = (List<Modelo.Clientes>)cCliente.getClientes();
             clientesFiltrados = clientes;
+
+            // "Habilitados" tildado: muestra solo los activos.
+            // Destildado: muestra todos (activos e inactivos), con el estado visible.
+            if (checkBoxSoloHabilitados.Checked)
+            {
+                clientesFiltrados = clientesFiltrados.Where(cliente => cliente.estado == true).ToList();
+            }
+
             if (comboBoxfiltro.Text == "Nombre" && textBoxNombre.Text != "")
             {
-                clientesFiltrados = clientesFiltrados.Where(cliente => cliente.nombre.ToLower().Contains(textBoxNombre.Text.ToLower()) && cliente.estado == checkBoxSoloHabilitados.Checked).ToList();
-                dataClientes.DataSource = clientesFiltrados;
+                clientesFiltrados = clientesFiltrados.Where(cliente => (cliente.nombre ?? "").ToLower().Contains(textBoxNombre.Text.ToLower())).ToList();
             }
             else if (comboBoxfiltro.Text == "DNI" && textBoxNombre.Text != "")
             {
-                clientesFiltrados = clientesFiltrados.Where(cliente => cliente.dni.ToString().ToLower().Contains(textBoxNombre.Text.ToLower()) && cliente.estado == checkBoxSoloHabilitados.Checked).ToList();
-                dataClientes.DataSource = clientesFiltrados;
-            }
-            else
-            {
-                dataClientes.DataSource = clientesFiltrados.Where(cliente => cliente.estado == checkBoxSoloHabilitados.Checked).ToList();
+                clientesFiltrados = clientesFiltrados.Where(cliente => cliente.dni.ToString().ToLower().Contains(textBoxNombre.Text.ToLower())).ToList();
             }
 
+            dataClientes.DataSource = clientesFiltrados;
         }
         private void Gestionar_clientes_Load(object sender, EventArgs e)
         {
@@ -111,19 +110,27 @@ namespace Trabajo_de_Campo_y_Diploma.Vista.Clientes
 
         private void dataGridView1_CellContentClick(object sender, DataGridViewCellEventArgs e)
         {
-            index = e.RowIndex;
-            if (index != -1)
+            ActualizarSeleccion();
+        }
+
+        private void dataClientes_SelectionChanged(object sender, EventArgs e)
+        {
+            ActualizarSeleccion();
+        }
+
+        // Activa los botones y guarda el id del cliente de la fila seleccionada.
+        private void ActualizarSeleccion()
+        {
+            var fila = dataClientes.CurrentRow;
+            bool hayFila = fila != null && fila.Cells[0].Value != null;
+
+            buttonEliminar.Enabled = hayFila;
+            buttonModificar.Enabled = hayFila;
+
+            if (hayFila)
             {
-                buttonAgregar.Enabled = true;
-                buttonEliminar.Enabled = true;
-                buttonModificar.Enabled = true;
-                dni = Convert.ToInt32(dataClientes.Rows[index].Cells[0].Value);
-            }
-            else
-            {
-                buttonAgregar.Enabled = false;
-                buttonEliminar.Enabled = false;
-                buttonModificar.Enabled = false;
+                index = fila.Index;
+                dni = Convert.ToInt32(fila.Cells[0].Value);
             }
         }
 
@@ -134,15 +141,15 @@ namespace Trabajo_de_Campo_y_Diploma.Vista.Clientes
 
         private void buttonAgregar_Click(object sender, EventArgs e)
         {
-            Form ventas = modal_clientes.Obtener_instancia(0);
-            ventas.Show();
+            using (Form ventas = modal_clientes.Obtener_instancia(0))
+                ventas.ShowDialog();
             filtrar();
         }
 
         private void buttonModificar_Click(object sender, EventArgs e)
         {
-            Form form = modal_clientes.Obtener_instancia(dni);
-            form.Show();
+            using (Form form = modal_clientes.Obtener_instancia(dni))
+                form.ShowDialog();
             filtrar();
         }
 
